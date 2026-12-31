@@ -1,0 +1,502 @@
+@{
+    ViewData["Title"] = "Visitor Records";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var records = ViewBag.VisitorRecords as
+        List<VisitorManagementSystem.Models.Visit>
+        ?? new List<VisitorManagementSystem.Models.Visit>();
+}
+
+<div class="records-page">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <span class="records-label">VISITOR MANAGEMENT</span>
+            <h2 class="records-title mt-2 mb-1">Visitor Records</h2>
+            <p class="records-subtitle mb-0">
+                View and manage all visitor check-in and check-out records.
+            </p>
+        </div>
+
+        <div class="records-count mt-3 mt-md-0">
+            <i class="bi bi-journal-text me-2"></i>
+            @records.Count Total Records
+        </div>
+    </div>
+
+    <!-- RECORDS PANEL -->
+    <div class="records-panel">
+
+        <div class="records-panel-header">
+            <div>
+                <h4 class="panel-title">All Visitor History</h4>
+                <p class="panel-subtitle mb-0">
+                    Search and view visitor information
+                </p>
+            </div>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="records-toolbar">
+            <div class="search-wrapper">
+                <i class="bi bi-search"></i>
+                <input type="text"
+                       id="visitorSearch"
+                       class="records-search"
+                       placeholder="Search name, mobile, email, city, purpose..." />
+            </div>
+
+            <span class="search-hint">
+                <i class="bi bi-info-circle me-1"></i>
+                Search across all records
+            </span>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-responsive">
+            <table class="table records-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Visitor Name</th>
+                        <th>Mobile</th>
+                        <th>Email</th>
+                        <th>City</th>
+                        <th>Purpose</th>
+                        <th>Visit Date</th>
+                        <th>Check-In</th>
+                        <th>Check-Out</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="visitorTable">
+
+                    @if (records.Any())
+                    {
+                        var count = 1;
+
+                        @foreach (var visit in records)
+                        {
+                            <tr>
+                                <td class="serial-number">@count</td>
+
+                                <td>
+                                    <div class="visitor-name">
+                                        <i class="bi bi-person-circle me-2"></i>
+                                        @visit.Visitor?.FullName
+                                    </div>
+                                </td>
+
+                                <td>@visit.Visitor?.MobileNumber</td>
+                                <td>@visit.Visitor?.Email</td>
+                                <td>@visit.Visitor?.City</td>
+                                <td>@visit.Visitor?.PurposeOfVisit</td>
+
+                                <td>
+                                    @visit.CheckInTime.ToString("dd-MM-yyyy")
+                                </td>
+
+                                <td class="time-value">
+                                    @visit.CheckInTime.ToString("hh:mm tt")
+                                </td>
+
+                                <td class="time-value">
+                                    @(visit.CheckOutTime.HasValue
+                                        ? visit.CheckOutTime.Value.ToString("hh:mm tt")
+                                        : "-")
+                                </td>
+
+                                <td>
+                                    @if (visit.CheckOutTime == null)
+                                    {
+                                        <span class="record-status inside">
+                                            <span class="status-dot"></span>
+                                            Inside
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="record-status completed">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Completed
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+
+                            count++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10" class="empty-records">
+                                <i class="bi bi-inbox"></i>
+                                <p class="mt-2 mb-0">No visitor records found.</p>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="records-pagination">
+            <span id="pageInfo" class="page-info"></span>
+
+            <div class="pagination-buttons">
+                <button type="button"
+                        id="previousPage"
+                        class="pagination-btn">
+                    <i class="bi bi-chevron-left me-1"></i>
+                    Previous
+                </button>
+
+                <button type="button"
+                        id="nextPage"
+                        class="pagination-btn">
+                    Next
+                    <i class="bi bi-chevron-right ms-1"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .records-page {
+        color: #e7edf8;
+    }
+
+    .records-label {
+        color: #579fff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .records-title {
+        color: #f4f7fc;
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .records-subtitle,
+    .panel-subtitle {
+        color: #8998ae;
+        font-size: 13px;
+    }
+
+    .records-count {
+        background: #16243a;
+        border: 1px solid #263954;
+        color: #9fc7ff;
+        border-radius: 9px;
+        padding: 11px 15px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .records-panel {
+        background: #111c30;
+        border: 1px solid #263954;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .records-panel-header {
+        padding: 21px 24px;
+        border-bottom: 1px solid #263954;
+    }
+
+    .panel-title {
+        color: #f1f5fb;
+        font-size: 17px;
+        font-weight: 650;
+        margin-bottom: 6px;
+    }
+
+    .records-toolbar {
+        padding: 19px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #263954;
+    }
+
+    .search-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 430px;
+    }
+
+    .search-wrapper i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8296b1;
+    }
+
+    .records-search {
+        width: 100%;
+        background: #0b1628;
+        border: 1px solid #30445f;
+        border-radius: 8px;
+        color: #edf4ff;
+        padding: 11px 14px 11px 40px;
+        font-size: 12px;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .records-search::placeholder {
+        color: #71839c;
+    }
+
+    .records-search:focus {
+        border-color: #579fff;
+        box-shadow: 0 0 0 3px rgba(87, 159, 255, 0.12);
+    }
+
+    .search-hint {
+        color: #788ba5;
+        font-size: 11px;
+    }
+
+    .records-table {
+        min-width: 1100px;
+        color: #cbd6e5;
+    }
+
+    .records-table thead th {
+        background: #17263d;
+        color: #91a5c0;
+        border-bottom: 1px solid #2b3c56;
+        padding: 15px 14px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .records-table tbody td {
+        background: transparent;
+        color: #cbd6e5;
+        border-bottom: 1px solid #22334b;
+        padding: 15px 14px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .records-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .records-table tbody tr:hover td {
+        background: #17263d;
+    }
+
+    .serial-number {
+        color: #8499b5 !important;
+    }
+
+    .visitor-name {
+        color: #f0f5fc;
+        font-weight: 600;
+    }
+
+    .visitor-name i {
+        color: #70aaff;
+        font-size: 15px;
+    }
+
+    .time-value {
+        color: #b8c9df !important;
+    }
+
+    .record-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .record-status.inside {
+        color: #55d6a0;
+        background: rgba(53, 190, 135, 0.10);
+    }
+
+    .record-status.completed {
+        color: #a8b7cb;
+        background: rgba(148, 163, 184, 0.12);
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        background: #55d6a0;
+        border-radius: 50%;
+    }
+
+    .empty-records {
+        text-align: center;
+        padding: 45px !important;
+        color: #8998ae !important;
+    }
+
+    .empty-records i {
+        font-size: 30px;
+        color: #617895;
+    }
+
+    .records-pagination {
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        border-top: 1px solid #263954;
+        flex-wrap: wrap;
+    }
+
+    .page-info {
+        color: #91a5c0;
+        font-size: 12px;
+    }
+
+    .pagination-buttons {
+        display: flex;
+        gap: 9px;
+    }
+
+    .pagination-btn {
+        background: #17263d;
+        color: #b9d4f5;
+        border: 1px solid #34506f;
+        border-radius: 7px;
+        padding: 8px 13px;
+        font-size: 11px;
+        transition: 0.2s;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+        background: #2868b5;
+        color: white;
+        border-color: #2868b5;
+    }
+
+    .pagination-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+
+    @@media (max-width: 576px) {
+        .records-title {
+            font-size: 23px;
+        }
+
+        .records-toolbar,
+        .records-panel-header {
+            padding: 17px;
+        }
+
+        .records-pagination {
+            padding: 16px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tableBody = document.getElementById("visitorTable");
+
+        const rows = Array.from(
+            tableBody.querySelectorAll("tr")
+        ).filter(row => row.cells.length === 10);
+
+        const searchBox = document.getElementById("visitorSearch");
+        const previousButton = document.getElementById("previousPage");
+        const nextButton = document.getElementById("nextPage");
+        const pageInfo = document.getElementById("pageInfo");
+
+        const pageSize = 10;
+        let currentPage = 1;
+        let filteredRows = [...rows];
+
+        function displayPage() {
+
+            const totalPages = Math.max(
+                1,
+                Math.ceil(filteredRows.length / pageSize)
+            );
+
+            if (currentPage > totalPages) {
+                currentPage = totalPages;
+            }
+
+            rows.forEach(row => {
+                row.style.display = "none";
+            });
+
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+
+            filteredRows.slice(start, end).forEach(row => {
+                row.style.display = "";
+            });
+
+            pageInfo.textContent = filteredRows.length === 0
+                ? "No matching records"
+                : "Showing " + (start + 1) + "–" +
+                  Math.min(end, filteredRows.length) +
+                  " of " + filteredRows.length + " records";
+
+            previousButton.disabled = currentPage === 1;
+            nextButton.disabled = currentPage === totalPages ||
+                                  filteredRows.length === 0;
+        }
+
+        searchBox.addEventListener("input", function () {
+
+            const value = this.value.trim().toLowerCase();
+
+            filteredRows = rows.filter(row =>
+                row.innerText.toLowerCase().includes(value)
+            );
+
+            currentPage = 1;
+            displayPage();
+        });
+
+        previousButton.addEventListener("click", function () {
+            if (currentPage > 1) {
+                currentPage--;
+                displayPage();
+            }
+        });
+
+        nextButton.addEventListener("click", function () {
+            if (currentPage * pageSize < filteredRows.length) {
+                currentPage++;
+                displayPage();
+            }
+        });
+
+        displayPage();
+    });
+</script>

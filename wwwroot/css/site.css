@@ -1,0 +1,385 @@
+
+/* =========================================
+   VISITOR PORTAL - DARK PREMIUM THEME
+========================================= */
+
+:root {
+    --visitor-bg: #0b1120;
+    --visitor-panel: #111c30;
+    --visitor-panel-light: #17263d;
+    --visitor-border: #263954;
+    --visitor-text: #e7edf8;
+    --visitor-muted: #91a0b5;
+    --visitor-blue: #579fff;
+    --visitor-blue-hover: #347fce;
+}
+
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--visitor-text);
+    background: var(--visitor-bg) !important;
+    line-height: 1.6;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.visitor-navbar {
+    background: #101b2e;
+    border-bottom: 1px solid var(--visitor-border);
+    padding: 15px 0;
+}
+
+.visitor-brand {
+    color: #f1f5fc !important;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.visitor-brand i {
+    color: var(--visitor-blue);
+}
+
+.visitor-nav-link {
+    color: #b9c8dc !important;
+    font-size: 14px;
+    margin-left: 15px;
+    transition: 0.2s;
+}
+
+.visitor-nav-link:hover {
+    color: var(--visitor-blue) !important;
+}
+
+.visitor-toggler {
+    color: white;
+    border: 1px solid #405673;
+    font-size: 23px;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.visitor-main {
+    flex: 1;
+    width: 100%;
+    padding-top: 30px;
+    padding-bottom: 40px;
+    background: var(--visitor-bg);
+}
+
+/* =========================================
+   HEADINGS AND TEXT
+========================================= */
+
+.visitor-main h1,
+.visitor-main h2,
+.visitor-main h3,
+.visitor-main h4,
+.visitor-main h5,
+.visitor-main h6 {
+    color: #f1f5fc;
+}
+
+.visitor-main p {
+    color: #c1cede;
+}
+
+.visitor-main .text-muted {
+    color: var(--visitor-muted) !important;
+}
+
+/* =========================================
+   CARDS
+========================================= */
+
+.visitor-main .card {
+    background: var(--visitor-panel);
+    color: var(--visitor-text);
+    border: 1px solid var(--visitor-border);
+    border-radius: 13px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.visitor-main .card:hover {
+    border-color: #3d6089;
+}
+
+/* =========================================
+   FORM CONTROLS
+========================================= */
+
+.visitor-main .form-control,
+.visitor-main .form-select {
+    background-color: #0b1628;
+    color: #e7edf8;
+    border: 1px solid #30445f;
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.visitor-main .form-control::placeholder {
+    color: #71839c;
+}
+
+.visitor-main .form-control:focus,
+.visitor-main .form-select:focus {
+    background-color: #0b1628;
+    color: white;
+    border-color: var(--visitor-blue);
+    box-shadow: 0 0 0 3px rgba(87, 159, 255, 0.12);
+}
+
+.visitor-main .form-control:disabled,
+.visitor-main .form-control[readonly] {
+    background-color: #17263d;
+    color: #91a0b5;
+}
+
+.visitor-main .form-label {
+    color: #cbd6e5;
+    font-weight: 500;
+}
+
+.visitor-main textarea.form-control {
+    resize: vertical;
+}
+
+.visitor-main .form-check-label {
+    color: #cbd6e5;
+}
+
+.visitor-main .form-check-input {
+    background-color: #17263d;
+    border-color: #405673;
+}
+
+.visitor-main .form-check-input:checked {
+    background-color: var(--visitor-blue);
+    border-color: var(--visitor-blue);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.visitor-main .btn {
+    border-radius: 7px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.visitor-main .btn-primary {
+    background-color: #2868b5;
+    border-color: #2868b5;
+    color: white;
+}
+
+.visitor-main .btn-primary:hover {
+    background-color: var(--visitor-blue-hover);
+    border-color: var(--visitor-blue-hover);
+}
+
+.visitor-main .btn-success {
+    background-color: #16875e;
+    border-color: #16875e;
+    color: white;
+}
+
+.visitor-main .btn-success:hover {
+    background-color: #116d4c;
+    border-color: #116d4c;
+}
+
+.visitor-main .btn-danger {
+    background-color: #d9364a;
+    border-color: #d9364a;
+    color: white;
+}
+
+.visitor-main .btn-danger:hover {
+    background-color: #b9273a;
+    border-color: #b9273a;
+}
+
+.visitor-main .btn-outline-primary {
+    color: #9fc7ff;
+    border-color: #34577f;
+}
+
+.visitor-main .btn-outline-primary:hover {
+    background: #2868b5;
+    color: white;
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.visitor-main .table {
+    --bs-table-color: #cbd6e5;
+    --bs-table-bg: transparent;
+    --bs-table-border-color: #263954;
+    --bs-table-hover-bg: #17263d;
+    --bs-table-hover-color: white;
+
+    color: #cbd6e5;
+    border-color: var(--visitor-border);
+}
+
+.visitor-main .table thead th {
+    background: #17263d;
+    color: #a9bfdc;
+    border-color: #30445f;
+}
+
+.visitor-main .table tbody td {
+    background: transparent;
+    color: #cbd6e5;
+    border-color: #263954;
+}
+
+/* =========================================
+   ALERTS
+========================================= */
+
+.visitor-main .alert {
+    border-radius: 8px;
+}
+
+.visitor-main .alert-success {
+    background: #12372e;
+    color: #9be2c5;
+    border-color: #24634e;
+}
+
+.visitor-main .alert-danger {
+    background: #3b2029;
+    color: #ffb2bd;
+    border-color: #743746;
+}
+
+.visitor-main .alert-warning {
+    background: #3b3020;
+    color: #ffdaa0;
+    border-color: #72562b;
+}
+
+.visitor-main .alert-info {
+    background: #172d49;
+    color: #b4d6ff;
+    border-color: #34577f;
+}
+
+/* =========================================
+   VALIDATION
+========================================= */
+
+.field-validation-error,
+.validation-summary-errors {
+    color: #ff929d;
+    font-size: 13px;
+}
+
+.input-validation-error {
+    border-color: #dc3545 !important;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+/* =========================================
+   LINKS
+========================================= */
+
+.visitor-main a {
+    color: #79b4ff;
+    transition: color 0.2s ease;
+}
+
+.visitor-main a:hover {
+    color: #b3d5ff;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.visitor-footer {
+    width: 100%;
+    padding: 20px 0;
+    background: #101b2e;
+    border-top: 1px solid var(--visitor-border);
+    color: #91a0b5;
+    font-size: 13px;
+}
+
+.visitor-footer a {
+    color: #79b4ff;
+    text-decoration: none;
+}
+
+.visitor-footer a:hover {
+    color: #b3d5ff;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+    .visitor-navbar {
+        padding: 12px 0;
+    }
+
+    .visitor-nav-link {
+        margin-left: 0;
+        padding: 10px 0;
+    }
+
+    .visitor-main {
+        padding-top: 20px;
+        padding-bottom: 25px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    .visitor-footer {
+        text-align: center;
+    }
+}

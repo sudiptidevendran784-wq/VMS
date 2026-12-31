@@ -1,0 +1,728 @@
+@{
+    ViewData["Title"] = "Visitor Reports";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var records = ViewBag.VisitorRecords as
+        List<VisitorManagementSystem.Models.Visit>
+        ?? new List<VisitorManagementSystem.Models.Visit>();
+
+    string fromDate = ViewBag.FromDate ?? "";
+    string toDate = ViewBag.ToDate ?? "";
+
+    int totalVisits = records.Count;
+    int insideCount = records.Count(v => v.CheckOutTime == null);
+    int completedCount = records.Count(v => v.CheckOutTime != null);
+}
+
+<div class="report-page">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <span class="report-label">ANALYTICS & REPORTING</span>
+            <h2 class="report-title mt-2 mb-1">Visitor Reports</h2>
+            <p class="report-subtitle mb-0">
+                Generate, analyse and export visitor activity reports.
+            </p>
+        </div>
+
+        <div class="report-date mt-3 mt-md-0">
+            <i class="bi bi-calendar3 me-2"></i>
+            @DateTime.Today.ToString("dd MMM yyyy")
+        </div>
+    </div>
+
+    <!-- DATE FILTER PANEL -->
+    <div class="report-panel mb-4">
+
+        <div class="report-panel-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="filter-icon">
+                    <i class="bi bi-calendar-range"></i>
+                </div>
+                <div>
+                    <h4 class="panel-title mb-1">Generate Report</h4>
+                    <p class="panel-subtitle mb-0">
+                        Select a date range to view visitor activity.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-filter-body">
+
+            <form asp-controller="Home"
+                  asp-action="VisitorReport"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label class="report-form-label">
+                            From Date <span>*</span>
+                        </label>
+                        <input type="date"
+                               id="fromDate"
+                               name="fromDate"
+                               class="report-input"
+                               value="@fromDate"
+                               max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="report-form-label">
+                            To Date <span>*</span>
+                        </label>
+                        <input type="date"
+                               id="toDate"
+                               name="toDate"
+                               class="report-input"
+                               value="@toDate"
+                               max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="filter-actions">
+                            <button type="submit" class="generate-btn">
+                                <i class="bi bi-file-earmark-bar-graph me-2"></i>
+                                Generate Report
+                            </button>
+
+                            <a asp-controller="Home"
+                               asp-action="VisitorReport"
+                               class="reset-btn">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Reset
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+            </form>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="report-error mt-3">
+                    <i class="bi bi-exclamation-circle me-2"></i>
+                    @ViewBag.Error
+                </div>
+            }
+
+        </div>
+    </div>
+
+    @if (ViewBag.HasSearched == true)
+    {
+        <!-- SUMMARY CARDS -->
+        <div class="row g-4 mb-4">
+
+            <div class="col-md-4">
+                <div class="report-stat-card">
+                    <div>
+                        <p class="stat-label">Total Visits</p>
+                        <h2 class="stat-value">@totalVisits</h2>
+                        <span class="stat-description">Visits in selected period</span>
+                    </div>
+                    <div class="stat-icon blue-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="report-stat-card">
+                    <div>
+                        <p class="stat-label">Currently Inside</p>
+                        <h2 class="stat-value">@insideCount</h2>
+                        <span class="stat-description">Visitors not checked out</span>
+                    </div>
+                    <div class="stat-icon green-icon">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="report-stat-card">
+                    <div>
+                        <p class="stat-label">Completed Visits</p>
+                        <h2 class="stat-value">@completedCount</h2>
+                        <span class="stat-description">Visitors checked out</span>
+                    </div>
+                    <div class="stat-icon purple-icon">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- REPORT RESULTS -->
+        <div class="report-panel">
+
+            <div class="results-header">
+                <div>
+                    <h4 class="panel-title mb-2">Report Results</h4>
+
+                    <p class="panel-subtitle mb-0">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        Period: @fromDate to @toDate
+                    </p>
+                </div>
+
+                <button type="button"
+                        class="print-btn"
+                        onclick="window.print()">
+                    <i class="bi bi-printer me-2"></i>
+                    Print / Save PDF
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table report-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Visitor Name</th>
+                            <th>Mobile</th>
+                            <th>City</th>
+                            <th>Purpose</th>
+                            <th>Visit Date</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (records.Any())
+                        {
+                            var count = 1;
+
+                            @foreach (var visit in records)
+                            {
+                                <tr>
+                                    <td class="serial-number">@count</td>
+
+                                    <td>
+                                        <div class="visitor-name">
+                                            <i class="bi bi-person-circle me-2"></i>
+                                            @visit.Visitor?.FullName
+                                        </div>
+                                    </td>
+
+                                    <td>@visit.Visitor?.MobileNumber</td>
+                                    <td>@visit.Visitor?.City</td>
+                                    <td>@visit.Visitor?.PurposeOfVisit</td>
+
+                                    <td>
+                                        @visit.CheckInTime.ToString("dd-MM-yyyy")
+                                    </td>
+
+                                    <td class="time-value">
+                                        @visit.CheckInTime.ToString("hh:mm tt")
+                                    </td>
+
+                                    <td class="time-value">
+                                        @(visit.CheckOutTime.HasValue
+                                            ? visit.CheckOutTime.Value.ToString("hh:mm tt")
+                                            : "-")
+                                    </td>
+
+                                    <td>
+                                        @if (visit.CheckOutTime == null)
+                                        {
+                                            <span class="report-status inside">
+                                                <span class="status-dot"></span>
+                                                Inside
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="report-status completed">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Completed
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+
+                                count++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9" class="empty-report">
+                                    <i class="bi bi-inbox"></i>
+                                    <p class="mt-2 mb-0">
+                                        No visitors found for this date range.
+                                    </p>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="results-footer">
+                <span>
+                    <i class="bi bi-info-circle me-1"></i>
+                    Total records: @totalVisits
+                </span>
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<style>
+    .report-page {
+        color: #e7edf8;
+    }
+
+    .report-label {
+        color: #579fff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .report-title {
+        color: #f4f7fc;
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .report-subtitle,
+    .panel-subtitle {
+        color: #8998ae;
+        font-size: 13px;
+    }
+
+    .report-date {
+        background: #16243a;
+        border: 1px solid #263954;
+        color: #9fc7ff;
+        border-radius: 9px;
+        padding: 11px 15px;
+        font-size: 12px;
+    }
+
+    .report-panel {
+        background: #111c30;
+        border: 1px solid #263954;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .report-panel-header {
+        padding: 21px 24px;
+        border-bottom: 1px solid #263954;
+    }
+
+    .filter-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: rgba(87, 159, 255, 0.13);
+        color: #78b2ff;
+        font-size: 20px;
+    }
+
+    .panel-title {
+        color: #f1f5fb;
+        font-size: 17px;
+        font-weight: 650;
+    }
+
+    .report-filter-body {
+        padding: 23px 24px;
+    }
+
+    .report-form-label {
+        display: block;
+        color: #a9b8cc;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .report-form-label span {
+        color: #ff7777;
+    }
+
+    .report-input {
+        width: 100%;
+        background: #0b1628;
+        color: #e7edf8;
+        border: 1px solid #30445f;
+        border-radius: 8px;
+        padding: 11px 13px;
+        font-size: 12px;
+        outline: none;
+        color-scheme: dark;
+    }
+
+    .report-input:focus {
+        border-color: #579fff;
+        box-shadow: 0 0 0 3px rgba(87, 159, 255, 0.12);
+    }
+
+    .filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .generate-btn,
+    .reset-btn,
+    .print-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        border-radius: 8px;
+        padding: 11px 14px;
+        font-size: 11px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .generate-btn {
+        background: #347fce;
+        border: 1px solid #347fce;
+        color: white;
+    }
+
+    .generate-btn:hover {
+        background: #2868b5;
+        border-color: #2868b5;
+    }
+
+    .reset-btn {
+        color: #b9c9df;
+        background: #17263d;
+        border: 1px solid #34506f;
+    }
+
+    .reset-btn:hover {
+        color: white;
+        background: #263b57;
+    }
+
+    .report-error {
+        background: rgba(220, 70, 70, 0.10);
+        border: 1px solid rgba(240, 100, 100, 0.3);
+        color: #ff9b9b;
+        padding: 12px 15px;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+
+    .report-stat-card {
+        height: 100%;
+        background: linear-gradient(145deg, #17263d, #111c30);
+        border: 1px solid #263954;
+        border-radius: 14px;
+        padding: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        transition: 0.2s;
+    }
+
+    .report-stat-card:hover {
+        border-color: #579fff;
+        transform: translateY(-3px);
+    }
+
+    .stat-label {
+        color: #a9b8cc;
+        font-size: 13px;
+        margin-bottom: 11px;
+    }
+
+    .stat-value {
+        color: white;
+        font-size: 31px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .stat-description {
+        color: #7789a3;
+        font-size: 11px;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .blue-icon {
+        color: #69aaff;
+        background: rgba(67, 139, 235, 0.15);
+    }
+
+    .green-icon {
+        color: #55d6a0;
+        background: rgba(53, 190, 135, 0.14);
+    }
+
+    .purple-icon {
+        color: #b39aff;
+        background: rgba(145, 111, 230, 0.15);
+    }
+
+    .results-header {
+        padding: 22px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #263954;
+    }
+
+    .print-btn {
+        background: #17263d;
+        border: 1px solid #34577f;
+        color: #9fc7ff;
+        cursor: pointer;
+    }
+
+    .print-btn:hover {
+        background: #2868b5;
+        color: white;
+    }
+
+    .report-table {
+        min-width: 1000px;
+        color: #cbd6e5;
+    }
+
+    .report-table thead th {
+        background: #17263d;
+        color: #91a5c0;
+        border-bottom: 1px solid #2b3c56;
+        padding: 15px 14px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .report-table tbody td {
+        background: transparent;
+        color: #cbd6e5;
+        border-bottom: 1px solid #22334b;
+        padding: 15px 14px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .report-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .report-table tbody tr:hover td {
+        background: #17263d;
+    }
+
+    .serial-number {
+        color: #8499b5 !important;
+    }
+
+    .visitor-name {
+        color: #f0f5fc;
+        font-weight: 600;
+    }
+
+    .visitor-name i {
+        color: #70aaff;
+        font-size: 15px;
+    }
+
+    .time-value {
+        color: #b8c9df !important;
+    }
+
+    .report-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .report-status.inside {
+        color: #55d6a0;
+        background: rgba(53, 190, 135, 0.10);
+    }
+
+    .report-status.completed {
+        color: #a8b7cb;
+        background: rgba(148, 163, 184, 0.12);
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        background: #55d6a0;
+        border-radius: 50%;
+    }
+
+    .empty-report {
+        text-align: center;
+        padding: 45px !important;
+        color: #8998ae !important;
+    }
+
+    .empty-report i {
+        font-size: 30px;
+        color: #617895;
+    }
+
+    .results-footer {
+        padding: 15px 24px;
+        border-top: 1px solid #263954;
+        color: #8998ae;
+        font-size: 11px;
+    }
+
+    @@media (max-width: 576px) {
+        .report-title {
+            font-size: 23px;
+        }
+
+        .report-filter-body,
+        .report-panel-header,
+        .results-header {
+            padding: 17px;
+        }
+
+        .filter-actions {
+            width: 100%;
+        }
+
+        .generate-btn {
+            flex: 1;
+        }
+    }
+
+    @@media print {
+        body,
+        .report-page,
+        .report-panel,
+        .report-stat-card {
+            background: white !important;
+            color: black !important;
+        }
+
+        .admin-sidebar,
+        .admin-header,
+        .report-label,
+        .report-date,
+        .report-panel-header,
+        .report-filter-body,
+        .print-btn,
+        .results-footer {
+            display: none !important;
+        }
+
+        .admin-main {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .report-title,
+        .panel-title,
+        .stat-value,
+        .stat-label,
+        .visitor-name,
+        .report-table tbody td,
+        .report-table thead th {
+            color: black !important;
+        }
+
+        .report-panel,
+        .report-stat-card {
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+
+        .report-table {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+
+        .report-table thead th,
+        .report-table tbody td {
+            background: white !important;
+            border: 1px solid #ddd !important;
+            white-space: normal !important;
+            font-size: 9px !important;
+            padding: 7px !important;
+        }
+
+        .report-status {
+            background: white !important;
+            color: black !important;
+        }
+
+        .status-dot {
+            background: black !important;
+        }
+
+        @@page {
+            size: landscape;
+            margin: 12mm;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const fromDate = document.getElementById("fromDate");
+        const toDate = document.getElementById("toDate");
+
+        if (!fromDate || !toDate) return;
+
+        fromDate.addEventListener("change", function () {
+            toDate.min = this.value;
+
+            if (toDate.value && toDate.value < this.value) {
+                toDate.value = this.value;
+            }
+        });
+
+        toDate.addEventListener("change", function () {
+            fromDate.max = this.value;
+        });
+
+    });
+</script>

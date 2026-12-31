@@ -1,0 +1,449 @@
+@model VisitorManagementSystem.Models.Visitor
+
+@{
+    ViewData["Title"] = "Visitor Registration";
+}
+
+<style>
+    body {
+        background: #0b1120 !important;
+        color: #f1f5f9;
+    }
+
+    .registration-wrapper {
+        min-height: 100vh;
+        padding: 55px 20px;
+        background: #0b1120;
+    }
+
+    .registration-container {
+        max-width: 760px;
+        margin: auto;
+    }
+
+    .back-link {
+        color: #91a0b5;
+        text-decoration: none;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 30px;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover {
+        color: #65aaff;
+    }
+
+    .registration-heading {
+        margin-bottom: 28px;
+    }
+
+    .registration-heading .eyebrow {
+        color: #579fff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+
+    .registration-heading h2 {
+        color: #f8fafc;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.8px;
+        margin-bottom: 10px;
+    }
+
+    .registration-heading p {
+        color: #8998ad;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .registration-card {
+        background: #111c30;
+        border: 1px solid #263650;
+        border-radius: 13px;
+        padding: 35px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+    }
+
+    .form-section-title {
+        color: #e5edf8;
+        font-size: 15px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .form-section-description {
+        color: #8190a6;
+        font-size: 12px;
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        color: #cbd5e1;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .required-star {
+        color: #65aaff;
+    }
+
+    .form-control {
+        background: #0c1628 !important;
+        border: 1px solid #2b3b54 !important;
+        color: #f1f5f9 !important;
+        border-radius: 7px;
+        padding: 12px 14px;
+        font-size: 13px;
+        min-height: 45px;
+        box-shadow: none !important;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea.form-control {
+        min-height: 95px;
+        resize: vertical;
+    }
+
+    .form-control::placeholder {
+        color: #65748b !important;
+    }
+
+    .form-control:focus {
+        border-color: #438de0 !important;
+        box-shadow: 0 0 0 3px rgba(67,141,224,0.12) !important;
+    }
+
+    .form-control.is-invalid {
+        border-color: #dc6570 !important;
+    }
+
+    .text-danger {
+        display: block;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    .validation-summary-errors {
+        background: rgba(220, 80, 95, 0.10);
+        border: 1px solid rgba(220, 80, 95, 0.3);
+        border-radius: 7px;
+        padding: 12px 15px;
+        margin-bottom: 20px;
+        font-size: 12px;
+    }
+
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+    }
+
+    .alert-success {
+        background: rgba(51,173,120,0.10);
+        border: 1px solid rgba(51,173,120,0.3);
+        color: #8ce0b5;
+        font-size: 13px;
+    }
+
+    .alert-danger {
+        background: rgba(220,80,95,0.10);
+        border: 1px solid rgba(220,80,95,0.3);
+        color: #ff9ba5;
+        font-size: 13px;
+    }
+
+    .btn-close {
+        filter: invert(1);
+    }
+
+    .register-button {
+        background: #347fce;
+        color: white;
+        border: 1px solid #347fce;
+        border-radius: 7px;
+        padding: 13px 20px;
+        font-size: 14px;
+        font-weight: 650;
+        transition: all 0.2s ease;
+    }
+
+    .register-button:hover {
+        background: #2567ad;
+        border-color: #2567ad;
+        color: white;
+    }
+
+    .form-footer {
+        color: #7889a0;
+        font-size: 11px;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .form-divider {
+        border-top: 1px solid #263650;
+        margin: 27px 0;
+    }
+
+    @@media (max-width: 576px) {
+        .registration-wrapper {
+            padding: 35px 15px;
+        }
+
+        .registration-card {
+            padding: 23px 18px;
+        }
+
+        .registration-heading h2 {
+            font-size: 27px;
+        }
+    }
+</style>
+
+<div class="registration-wrapper">
+
+    <div class="registration-container">
+
+        <!-- Back to Home -->
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Home
+        </a>
+
+        <!-- Heading -->
+        <div class="registration-heading">
+
+            <div class="eyebrow">
+                VMS PORTAL / REGISTRATION
+            </div>
+
+            <h2>Visitor Registration</h2>
+
+            <p>
+                Create your visitor account by providing the details below.
+                Fields marked with <span class="required-star">*</span> are mandatory.
+            </p>
+
+        </div>
+
+        <!-- Registration Form -->
+        <div class="registration-card">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>
+                    @TempData["Success"]
+                </div>
+            }
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show"
+                     role="alert">
+
+                    <strong>Registration Error:</strong>
+                    @ViewBag.Error
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+
+                </div>
+            }
+
+            <form asp-controller="Home"
+                  asp-action="Register"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="form-section-title">
+                    Personal Information
+                </div>
+
+                <div class="form-section-description">
+                    Enter your basic identification details.
+                </div>
+
+                <!-- First Name and Last Name -->
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="FirstName" class="form-label">
+                            First Name <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="FirstName"
+                               class="form-control"
+                               placeholder="Enter first name"
+                               required />
+
+                        <span asp-validation-for="FirstName"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="LastName" class="form-label">
+                            Last Name <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="LastName"
+                               class="form-control"
+                               placeholder="Enter last name"
+                               required />
+
+                        <span asp-validation-for="LastName"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Mobile -->
+                    <div class="col-md-6">
+
+                        <label asp-for="MobileNumber" class="form-label">
+                            Mobile Number <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="MobileNumber"
+                               class="form-control"
+                               type="tel"
+                               inputmode="numeric"
+                               pattern="[0-9]{10}"
+                               maxlength="10"
+                               placeholder="10-digit mobile number"
+                               required />
+
+                        <span asp-validation-for="MobileNumber"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-6">
+
+                        <label asp-for="Email" class="form-label">
+                            Email Address
+                        </label>
+
+                        <input asp-for="Email"
+                               class="form-control"
+                               type="email"
+                               placeholder="Enter email address" />
+
+                        <span asp-validation-for="Email"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="form-divider"></div>
+
+                <div class="form-section-title">
+                    Address Information
+                </div>
+
+                <div class="form-section-description">
+                    Provide your current contact address.
+                </div>
+
+                <!-- Address -->
+                <div class="mb-3">
+
+                    <label asp-for="Address" class="form-label">
+                        Address <span class="required-star">*</span>
+                    </label>
+
+                    <textarea asp-for="Address"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Enter your complete address"
+                              required></textarea>
+
+                    <span asp-validation-for="Address"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <!-- City -->
+                <div class="mb-3">
+
+                    <label asp-for="City" class="form-label">
+                        City
+                    </label>
+
+                    <input asp-for="City"
+                           class="form-control"
+                           placeholder="Enter your city" />
+
+                </div>
+
+                <div class="form-divider"></div>
+
+                <div class="form-section-title">
+                    Visit Information
+                </div>
+
+                <div class="form-section-description">
+                    Tell us the reason for your visit.
+                </div>
+
+                <!-- Purpose -->
+                <div class="mb-4">
+
+                    <label asp-for="PurposeOfVisit" class="form-label">
+                        Purpose of Visit
+                    </label>
+
+                    <input asp-for="PurposeOfVisit"
+                           class="form-control"
+                           placeholder="Enter purpose of visit" />
+
+                </div>
+
+                <!-- Submit -->
+                <button type="submit"
+                        class="register-button w-100">
+
+                    <i class="bi bi-person-check me-2"></i>
+                    Complete Registration
+
+                </button>
+
+                <div class="form-footer">
+                    Please ensure your details are correct before submitting.
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

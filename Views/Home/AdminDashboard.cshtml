@@ -1,0 +1,410 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var records = ViewBag.VisitorRecords as
+        List<VisitorManagementSystem.Models.Visit>
+        ?? new List<VisitorManagementSystem.Models.Visit>();
+}
+
+<div class="dashboard-page">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <span class="text-uppercase small dashboard-label">
+                Administration
+            </span>
+            <h2 class="dashboard-title mt-1 mb-2">
+                Dashboard Overview
+            </h2>
+            <p class="dashboard-subtitle mb-0">
+                Here's what's happening at your premises today.
+            </p>
+        </div>
+
+        <div class="dashboard-date mt-3 mt-md-0">
+            <i class="bi bi-calendar3 me-2"></i>
+            @DateTime.Today.ToString("dddd, dd MMMM yyyy")
+        </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <div class="dashboard-stat-card">
+                <div class="stat-top">
+                    <div>
+                        <p class="stat-label">Total Visitors</p>
+                        <h2 class="stat-value">@ViewBag.TotalVisitors</h2>
+                        <span class="stat-description">Registered visitors</span>
+                    </div>
+                    <div class="stat-icon blue-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-stat-card">
+                <div class="stat-top">
+                    <div>
+                        <p class="stat-label">Visitors Inside</p>
+                        <h2 class="stat-value">@ViewBag.VisitorsInside</h2>
+                        <span class="stat-description">Currently on premises</span>
+                    </div>
+                    <div class="stat-icon green-icon">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-stat-card">
+                <div class="stat-top">
+                    <div>
+                        <p class="stat-label">Total Visits</p>
+                        <h2 class="stat-value">@ViewBag.TotalVisits</h2>
+                        <span class="stat-description">All recorded visits</span>
+                    </div>
+                    <div class="stat-icon purple-icon">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECENT VISITOR RECORDS -->
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <div>
+                <h4 class="panel-title">Recent Visitor Records</h4>
+                <p class="panel-subtitle mb-0">
+                    Latest visitor check-in activity
+                </p>
+            </div>
+
+            <a asp-controller="Home"
+               asp-action="VisitorRecords"
+               class="view-all-btn">
+                View All
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Visitor</th>
+                        <th>Mobile</th>
+                        <th>City</th>
+                        <th>Purpose</th>
+                        <th>Visit Date</th>
+                        <th>Check-In</th>
+                        <th>Check-Out</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (records.Any())
+                    {
+                        @foreach (var visit in records
+                            .OrderByDescending(v => v.CheckInTime)
+                            .Take(5))
+                        {
+                            <tr>
+                                <td>
+                                    <div class="visitor-name">
+                                        <i class="bi bi-person-circle me-2"></i>
+                                        @visit.Visitor?.FullName
+                                    </div>
+                                </td>
+
+                                <td>@visit.Visitor?.MobileNumber</td>
+                                <td>@visit.Visitor?.City</td>
+                                <td>@visit.Visitor?.PurposeOfVisit</td>
+
+                                <td>
+                                    @visit.CheckInTime.ToString("dd-MM-yyyy")
+                                </td>
+
+                                <td>
+                                    <span class="time-text">
+                                        @visit.CheckInTime.ToString("hh:mm tt")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (visit.CheckOutTime.HasValue)
+                                    {
+                                        <span class="time-text">
+                                            @visit.CheckOutTime.Value.ToString("hh:mm tt")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inside-status">
+                                            <span class="status-dot"></span>
+                                            Inside
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="empty-records">
+                                <i class="bi bi-inbox"></i>
+                                <p class="mb-0 mt-2">No visitor records found.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .dashboard-page {
+        color: #e7edf8;
+    }
+
+    .dashboard-label {
+        color: #579fff;
+        letter-spacing: 2px;
+        font-weight: 700;
+        font-size: 11px;
+    }
+
+    .dashboard-title {
+        color: #f4f7fc;
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .dashboard-subtitle,
+    .panel-subtitle {
+        color: #8998ae;
+        font-size: 13px;
+    }
+
+    .dashboard-date {
+        background: #16243a;
+        border: 1px solid #263954;
+        border-radius: 10px;
+        padding: 11px 16px;
+        color: #b9c9df;
+        font-size: 13px;
+    }
+
+    .dashboard-stat-card {
+        height: 100%;
+        background: linear-gradient(145deg, #17263d, #111c30);
+        border: 1px solid #263954;
+        border-radius: 14px;
+        padding: 23px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dashboard-stat-card:hover {
+        transform: translateY(-4px);
+        border-color: #579fff;
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .stat-label {
+        color: #a9b8cc;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .stat-value {
+        color: #ffffff;
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .stat-description {
+        color: #7789a3;
+        font-size: 12px;
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .blue-icon {
+        color: #69aaff;
+        background: rgba(67, 139, 235, 0.15);
+    }
+
+    .green-icon {
+        color: #55d6a0;
+        background: rgba(53, 190, 135, 0.14);
+    }
+
+    .purple-icon {
+        color: #b39aff;
+        background: rgba(145, 111, 230, 0.15);
+    }
+
+    .dashboard-panel {
+        background: #111c30;
+        border: 1px solid #263954;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .panel-header {
+        padding: 22px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        border-bottom: 1px solid #263954;
+    }
+
+    .panel-title {
+        color: #f1f5fb;
+        font-size: 17px;
+        font-weight: 650;
+        margin-bottom: 6px;
+    }
+
+    .view-all-btn {
+        color: #78b2ff;
+        border: 1px solid #34577f;
+        border-radius: 8px;
+        padding: 9px 14px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: 0.2s;
+    }
+
+    .view-all-btn:hover {
+        color: white;
+        background: #2868b5;
+        border-color: #2868b5;
+    }
+
+    .dashboard-table {
+        color: #cbd6e5;
+        min-width: 850px;
+    }
+
+    .dashboard-table thead th {
+        background: #17263d;
+        color: #91a5c0;
+        border-bottom: 1px solid #2b3c56;
+        padding: 15px 18px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+    }
+
+    .dashboard-table tbody td {
+        background: transparent;
+        color: #cbd6e5;
+        border-bottom: 1px solid #22334b;
+        padding: 16px 18px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .dashboard-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .dashboard-table tbody tr:hover td {
+        background: #17263d;
+    }
+
+    .visitor-name {
+        color: #f0f5fc;
+        font-weight: 600;
+    }
+
+    .visitor-name i {
+        color: #70aaff;
+        font-size: 16px;
+    }
+
+    .time-text {
+        color: #b8c9df;
+    }
+
+    .inside-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #55d6a0;
+        background: rgba(53, 190, 135, 0.10);
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #55d6a0;
+    }
+
+    .empty-records {
+        text-align: center;
+        padding: 45px !important;
+        color: #8998ae !important;
+    }
+
+    .empty-records i {
+        font-size: 30px;
+        color: #617895;
+    }
+
+    @@media (max-width: 576px) {
+        .dashboard-title {
+            font-size: 23px;
+        }
+
+        .panel-header {
+            padding: 18px;
+        }
+
+        .dashboard-stat-card {
+            padding: 19px;
+        }
+    }
+</style>

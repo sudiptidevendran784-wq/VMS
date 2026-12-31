@@ -1,0 +1,22 @@
+
+@{
+    ViewData["Title"] = "Check-out Successful";
+}
+
+<div class="container mt-5">
+    <div class="card shadow p-5 text-center">
+
+        <h2 class="text-success">Check-out Successful!</h2>
+
+        <p class="mt-3">
+            @TempData["CheckOutSuccess"]
+        </p>
+
+        <a asp-controller="Home"
+           asp-action="VisitorDashboard"
+           class="btn btn-primary mt-3">
+            Back to Dashboard
+        </a>
+
+    </div>
+</div>

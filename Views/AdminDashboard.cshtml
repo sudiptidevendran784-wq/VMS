@@ -1,0 +1,43 @@
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">Admin Dashboard</h2>
+
+    <div class="row text-center">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4">
+                <h5>Total Visitors</h5>
+                <h2>@ViewBag.TotalVisitors</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4">
+                <h5>Visitors Inside</h5>
+                <h2>@ViewBag.VisitorsInside</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4">
+                <h5>Total Visits</h5>
+                <h2>@ViewBag.TotalVisits</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Home
+        </a>
+    </div>
+
+</div>
